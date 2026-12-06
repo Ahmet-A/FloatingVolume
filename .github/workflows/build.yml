@@ -25,7 +25,12 @@ jobs:
       - name: Unit tests and APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest assembleDebug
+          # Maven Central sometimes rate-limits CI runners (HTTP 429); retry with a pause.
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon testDebugUnitTest assembleDebug && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "Build attempt $attempt failed, retrying in 60s..."; sleep 60
+          done
           cp app/build/outputs/apk/debug/app-debug.apk FloatingVolume.apk
 
       - uses: actions/upload-artifact@v4
