@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Floating Volume</string>
+    <string name="channel_name">Volume slider</string>
+    <string name="notif_title">Volume slider is on</string>
+    <string name="notif_text">Drag it onto the X at the bottom to close.</string>
+    <string name="close">Close</string>
+    <string name="setup_body">A media volume slider that stays on screen. Drag it by the top grip or the speaker icon. Drop it on the X at the bottom to close it.</string>
+    <string name="grant_overlay">1. Allow "Display over other apps"</string>
+    <string name="overlay_ok">✓ Display over other apps allowed</string>
+    <string name="battery">2. Don\'t restrict battery (recommended)</string>
+    <string name="battery_ok">✓ Battery unrestricted</string>
+    <string name="start">Start slider</string>
+    <string name="ready">Ready. Tap Start. Next time, opening the app shows the slider directly.</string>
+    <string name="need_overlay">Floating Volume needs the "Display over other apps" permission.</string>
+</resources>
