@@ -26,7 +26,6 @@ import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
-import android.view.ViewConfiguration;
 import android.view.WindowManager;
 import android.widget.Toast;
 
@@ -56,7 +55,6 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
     private float downRawX, downRawY;
     private int downX, downY;
     private boolean dragging;
-    private int touchSlop;
     private int lastLevel = -1;
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -90,7 +88,6 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
         volume = new VolumeControl(am, STREAM);
         density = uiContext.getResources().getDisplayMetrics().density;
-        touchSlop = ViewConfiguration.get(uiContext).getScaledTouchSlop();
     }
 
     @Override
@@ -257,15 +254,16 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
         if (slider == null) return;
         int max = volume.max();
         int level = volume.get();
+        // Volume changed elsewhere (e.g. the side keys): brighten the bar so the change is visible.
+        if (lastLevel >= 0 && level != lastLevel) slider.wake();
         lastLevel = level;
-        slider.setLevel(VolumeMath.fractionFromLevel(level, max), VolumeMath.iconState(level, max));
+        slider.setLevel(VolumeMath.fractionFromLevel(level, max));
     }
 
     @Override
     public void onLevelPicked(float fraction) {
         int max = volume.max();
         int level = VolumeMath.levelFromFraction(fraction, max);
-        slider.setIconState(VolumeMath.iconState(level, max));
         if (level != lastLevel) {
             try {
                 volume.set(level);
@@ -290,17 +288,15 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
         downRawY = rawY;
         downX = sliderParams.x;
         downY = sliderParams.y;
-        dragging = false;
+        // Called once the bar has been pressed and held: it's picked up, so show the X target.
+        dragging = true;
+        showTarget();
     }
 
     @Override
     public void onHandleDrag(float rawX, float rawY) {
+        if (!dragging) return;
         float dx = rawX - downRawX, dy = rawY - downRawY;
-        if (!dragging) {
-            if (dx * dx + dy * dy < touchSlop * touchSlop) return;
-            dragging = true;
-            showTarget();
-        }
         sliderParams.x = downX + Math.round(dx);
         sliderParams.y = downY + Math.round(dy);
         clampSlider(screenSize());

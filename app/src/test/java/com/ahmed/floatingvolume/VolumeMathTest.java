@@ -49,12 +49,4 @@ public class VolumeMathTest {
         assertEquals(30, VolumeMath.tickIndex(150, 150));
     }
 
-    @Test
-    public void iconStateBoundaries() {
-        assertEquals(VolumeMath.ICON_MUTED, VolumeMath.iconState(0, 15));
-        assertEquals(VolumeMath.ICON_LOW, VolumeMath.iconState(1, 15));
-        assertEquals(VolumeMath.ICON_LOW, VolumeMath.iconState(7, 15));   // 46%
-        assertEquals(VolumeMath.ICON_HIGH, VolumeMath.iconState(8, 15));  // 53%
-        assertEquals(VolumeMath.ICON_HIGH, VolumeMath.iconState(15, 15));
-    }
 }

@@ -3,10 +3,10 @@
     <string name="app_name">Floating Volume</string>
     <string name="channel_name">Volume slider</string>
     <string name="notif_title">Volume slider is on</string>
-    <string name="notif_text">Drag it onto the X at the bottom to close.</string>
+    <string name="notif_text">Press and hold it, then drag onto the X at the bottom to close.</string>
     <string name="close">Close</string>
     <string name="notif_steps">v%1$s · %2$d steps</string>
-    <string name="setup_body">A media volume slider that stays on screen. Drag it by the top grip or the speaker icon. Drop it on the X at the bottom to close it.</string>
+    <string name="setup_body">A media volume slider that stays on screen. Slide it to change the volume. Press and hold it to move it, and drop it on the X at the bottom to close it.</string>
     <string name="grant_overlay">1. Allow "Display over other apps"</string>
     <string name="overlay_ok">✓ Display over other apps allowed</string>
     <string name="battery">2. Don\'t restrict battery (recommended)</string>

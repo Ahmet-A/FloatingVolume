@@ -36,10 +36,6 @@ jobs:
           APK="FloatingVolume-v${VERSION}-build${{ github.run_number }}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           echo "APK=$APK" >> "$GITHUB_ENV"
-          # Diagnostic copy with a different app ID (installs alongside, never conflicts).
-          ./gradlew --no-daemon -Pprobe assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "FloatingVolume-TEST-build${{ github.run_number }}.apk"
-          echo "PROBE=FloatingVolume-TEST-build${{ github.run_number }}.apk" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
@@ -54,6 +50,4 @@ jobs:
           name: Floating Volume v${{ env.VERSION }} (build ${{ github.run_number }})
           prerelease: false
           make_latest: true
-          files: |
-            ${{ env.APK }}
-            ${{ env.PROBE }}
+          files: ${{ env.APK }}

@@ -2,10 +2,6 @@ package com.ahmed.floatingvolume;
 
 /** Pure mapping between slider position (0 = bottom, 1 = top) and stream volume level. */
 public final class VolumeMath {
-    public static final int ICON_MUTED = 0;
-    public static final int ICON_LOW = 1;
-    public static final int ICON_HIGH = 2;
-
     private VolumeMath() {}
 
     public static int levelFromFraction(float fraction, int max) {
@@ -26,8 +22,4 @@ public final class VolumeMath {
         return level * 30 / max;
     }
 
-    public static int iconState(int level, int max) {
-        if (level <= 0 || max <= 0) return ICON_MUTED;
-        return level * 2 <= max ? ICON_LOW : ICON_HIGH;
-    }
 }
