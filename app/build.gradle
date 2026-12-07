@@ -12,6 +12,13 @@ android {
         targetSdk 34
         versionCode 4
         versionName '1.3'
+        manifestPlaceholders = [appLabel: '@string/app_name']
+        // Diagnostic build (-Pprobe): separate app ID so it can never clash with a leftover install.
+        if (project.hasProperty('probe')) {
+            applicationIdSuffix '.probe'
+            versionNameSuffix '-probe'
+            manifestPlaceholders = [appLabel: 'Floating Volume Test']
+        }
     }
 
     signingConfigs {
