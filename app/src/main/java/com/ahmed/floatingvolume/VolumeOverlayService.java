@@ -142,7 +142,7 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
                 .setSmallIcon(R.drawable.ic_stat_volume)
                 .setContentTitle(getString(R.string.notif_title))
                 .setContentText(getString(R.string.notif_text))
-                .setSubText(getString(R.string.notif_steps, volume.max()))
+                .setSubText(getString(R.string.notif_steps, versionName(), volume.max()))
                 .setOngoing(true)
                 .setShowWhen(false)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.close), stopPi).build())
@@ -152,6 +152,14 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
             startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
             startForeground(NOTIFICATION_ID, n);
+        }
+    }
+
+    private String versionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "?";
         }
     }
 

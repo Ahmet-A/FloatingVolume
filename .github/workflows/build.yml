@@ -31,19 +31,23 @@ jobs:
             [ "$attempt" = 3 ] && exit 1
             echo "Build attempt $attempt failed, retrying in 60s..."; sleep 60
           done
-          cp app/build/outputs/apk/debug/app-debug.apk FloatingVolume.apk
+          VERSION=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)
+          # Unique file name per build, so phones never open a cached older copy.
+          APK="FloatingVolume-v${VERSION}-build${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
           name: FloatingVolume
-          path: FloatingVolume.apk
+          path: ${{ env.APK }}
 
-      # Publishes the APK as a direct-download file on the repo's "latest" release,
-      # so it can be downloaded straight from a phone browser.
+      # One release per build; github.com/<repo>/releases/latest always shows the newest.
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Floating Volume (latest build)
+          tag_name: build-${{ github.run_number }}
+          name: Floating Volume v${{ env.VERSION }} (build ${{ github.run_number }})
           prerelease: false
           make_latest: true
-          files: FloatingVolume.apk
+          files: ${{ env.APK }}
