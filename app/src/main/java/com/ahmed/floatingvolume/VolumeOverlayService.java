@@ -45,6 +45,7 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
     private Context uiContext;
     private WindowManager wm;
     private AudioManager am;
+    private VolumeControl volume;
     private SliderView slider;
     private WindowManager.LayoutParams sliderParams;
     private DismissTargetView target;
@@ -87,6 +88,7 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
         }
         wm = uiContext.getSystemService(WindowManager.class);
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        volume = new VolumeControl(am, STREAM);
         density = uiContext.getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(uiContext).getScaledTouchSlop();
     }
@@ -140,6 +142,7 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
                 .setSmallIcon(R.drawable.ic_stat_volume)
                 .setContentTitle(getString(R.string.notif_title))
                 .setContentText(getString(R.string.notif_text))
+                .setSubText(getString(R.string.notif_steps, volume.max()))
                 .setOngoing(true)
                 .setShowWhen(false)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.close), stopPi).build())
@@ -244,25 +247,27 @@ public class VolumeOverlayService extends Service implements SliderView.Listener
 
     private void refresh() {
         if (slider == null) return;
-        int max = am.getStreamMaxVolume(STREAM);
-        int level = am.getStreamVolume(STREAM);
+        int max = volume.max();
+        int level = volume.get();
         lastLevel = level;
         slider.setLevel(VolumeMath.fractionFromLevel(level, max), VolumeMath.iconState(level, max));
     }
 
     @Override
     public void onLevelPicked(float fraction) {
-        int max = am.getStreamMaxVolume(STREAM);
+        int max = volume.max();
         int level = VolumeMath.levelFromFraction(fraction, max);
         slider.setIconState(VolumeMath.iconState(level, max));
         if (level != lastLevel) {
             try {
-                am.setStreamVolume(STREAM, level, 0);
+                volume.set(level);
             } catch (SecurityException ignored) {
                 // e.g. Do Not Disturb policy; the receiver will resync the real level
             }
+            if (lastLevel < 0 || VolumeMath.tickIndex(level, max) != VolumeMath.tickIndex(lastLevel, max)) {
+                slider.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            }
             lastLevel = level;
-            slider.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
         }
     }
 

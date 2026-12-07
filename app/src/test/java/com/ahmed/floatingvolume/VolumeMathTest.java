@@ -36,6 +36,20 @@ public class VolumeMathTest {
     }
 
     @Test
+    public void tickIndexIsLevelForSmallScales() {
+        assertEquals(7, VolumeMath.tickIndex(7, 15));
+    }
+
+    @Test
+    public void tickIndexGroupsFineScaleIntoThirtyTicks() {
+        assertEquals(0, VolumeMath.tickIndex(0, 150));
+        assertEquals(0, VolumeMath.tickIndex(4, 150));
+        assertEquals(1, VolumeMath.tickIndex(5, 150));
+        assertEquals(1, VolumeMath.tickIndex(9, 150));
+        assertEquals(30, VolumeMath.tickIndex(150, 150));
+    }
+
+    @Test
     public void iconStateBoundaries() {
         assertEquals(VolumeMath.ICON_MUTED, VolumeMath.iconState(0, 15));
         assertEquals(VolumeMath.ICON_LOW, VolumeMath.iconState(1, 15));

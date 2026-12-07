@@ -20,6 +20,12 @@ public final class VolumeMath {
         return (float) l / max;
     }
 
+    /** Haptic tick index: every level on small scales, 30 ticks across large (fine) scales. */
+    public static int tickIndex(int level, int max) {
+        if (max <= 30) return level;
+        return level * 30 / max;
+    }
+
     public static int iconState(int level, int max) {
         if (level <= 0 || max <= 0) return ICON_MUTED;
         return level * 2 <= max ? ICON_LOW : ICON_HIGH;
