@@ -8,6 +8,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 /**
  * The floating pill: grip at the top, volume track in the middle, speaker icon at the bottom.
@@ -45,10 +46,15 @@ public class SliderView extends View {
 
     private static final int MODE_NONE = 0, MODE_TRACK = 1, MODE_HANDLE = 2;
     private int mode = MODE_NONE;
+    private final Path clip = new Path();
+    private final int touchSlop;
+    private boolean trackMoved;
+    private float dragStartY, dragStartFraction;
 
     public SliderView(Context context) {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
+        touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         bgPaint.setColor(0xE6202124);
         trackPaint.setColor(0x33FFFFFF);
         fillPaint.setColor(0xFFFFFFFF);
@@ -105,10 +111,15 @@ public class SliderView extends View {
         float r = (w - 2 * inset) / 2f;
         rect.set(inset, top, w - inset, bottom);
         c.drawRoundRect(rect, r, r, trackPaint);
-        float fillTop = bottom - (bottom - top) * fraction;
         if (fraction > 0f) {
-            rect.set(inset, Math.min(fillTop, bottom - 2 * r), w - inset, bottom);
-            c.drawRoundRect(rect, r, r, fillPaint);
+            // Fill grows proportionally from a thin sliver, clipped to the track's rounded shape.
+            float fillTop = bottom - (bottom - top) * fraction;
+            clip.reset();
+            clip.addRoundRect(rect, r, r, Path.Direction.CW);
+            c.save();
+            c.clipPath(clip);
+            c.drawRect(inset, fillTop, w - inset, bottom, fillPaint);
+            c.restore();
         }
 
         drawSpeaker(c, w / 2f, h - dp(ICON_DP) / 2f);
@@ -148,20 +159,26 @@ public class SliderView extends View {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 if (e.getY() >= trackTop() && e.getY() <= trackBottom()) {
+                    // No jump on touch: dragging moves the level relative to where it is now.
                     mode = MODE_TRACK;
-                    pick(e.getY());
+                    trackMoved = false;
+                    dragStartY = e.getY();
+                    dragStartFraction = fraction;
                 } else {
                     mode = MODE_HANDLE;
                     listener.onHandleDown(e.getRawX(), e.getRawY());
                 }
                 return true;
             case MotionEvent.ACTION_MOVE:
-                if (mode == MODE_TRACK) pick(e.getY());
+                if (mode == MODE_TRACK) dragTo(e.getY());
                 else if (mode == MODE_HANDLE) listener.onHandleDrag(e.getRawX(), e.getRawY());
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 int was = mode;
+                if (was == MODE_TRACK && !trackMoved && e.getActionMasked() == MotionEvent.ACTION_UP) {
+                    jumpTo(e.getY()); // a plain tap still jumps to that spot
+                }
                 mode = MODE_NONE;
                 if (was == MODE_TRACK) listener.onTrackReleased();
                 else if (was == MODE_HANDLE) listener.onHandleRelease(e.getRawX(), e.getRawY());
@@ -171,8 +188,24 @@ public class SliderView extends View {
         }
     }
 
-    private void pick(float y) {
-        fraction = Geometry.fractionFromTouchY(y, trackTop(), trackBottom());
+    private void dragTo(float y) {
+        if (!trackMoved) {
+            if (Math.abs(y - dragStartY) < touchSlop) return;
+            // Re-anchor once past the slop so crossing it doesn't itself change the level.
+            trackMoved = true;
+            dragStartY = y;
+            dragStartFraction = fraction;
+            return;
+        }
+        apply(Geometry.fractionAfterDrag(dragStartFraction, dragStartY, y, trackBottom() - trackTop()));
+    }
+
+    private void jumpTo(float y) {
+        apply(Geometry.fractionFromTouchY(y, trackTop(), trackBottom()));
+    }
+
+    private void apply(float f) {
+        fraction = f;
         invalidate();
         listener.onLevelPicked(fraction);
     }

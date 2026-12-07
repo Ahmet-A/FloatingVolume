@@ -37,6 +37,32 @@ public class GeometryTest {
     }
 
     @Test
+    public void dragUpRaisesRelativeToStart() {
+        // track 200px tall; moving the finger up 20px adds 0.1 to wherever it started
+        assertEquals(0.1f, Geometry.fractionAfterDrag(0f, 500, 480, 200), 0.0001f);
+        assertEquals(0.6f, Geometry.fractionAfterDrag(0.5f, 500, 480, 200), 0.0001f);
+    }
+
+    @Test
+    public void dragDownLowersAndClamps() {
+        assertEquals(0.4f, Geometry.fractionAfterDrag(0.5f, 500, 520, 200), 0.0001f);
+        assertEquals(0f, Geometry.fractionAfterDrag(0.1f, 500, 900, 200), 0.0001f);
+        assertEquals(1f, Geometry.fractionAfterDrag(0.9f, 500, 0, 200), 0.0001f);
+    }
+
+    @Test
+    public void tinyDragGivesFineStepNotJump() {
+        // 150-step scale on a 375px track: 3px up from 0 is level 1, not 3
+        float f = Geometry.fractionAfterDrag(0f, 500, 497, 375);
+        assertEquals(1, VolumeMath.levelFromFraction(f, 150));
+    }
+
+    @Test
+    public void dragOnDegenerateTrackKeepsStart() {
+        assertEquals(0.3f, Geometry.fractionAfterDrag(0.3f, 500, 400, 0), 0.0001f);
+    }
+
+    @Test
     public void fractionFromTouchYIsClamped() {
         assertEquals(1f, Geometry.fractionFromTouchY(-300, 20, 220), 0.0001f);
         assertEquals(0f, Geometry.fractionFromTouchY(900, 20, 220), 0.0001f);
